@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>스튜디오 모노 주간 실행 대시보드</title>
+<meta content="스튜디오 모노 주간 실행 대시보드" name="description">
+<style>
+    :root{
+      --navy:#0f172a;--indigo:#312e81;--blue:#2563eb;--purple:#7c3aed;--pink:#ec4899;
+      --text:#111827;--muted:#6b7280;--line:#e5e7eb;--bg1:#f8fafc;--bg2:#eef2ff;
+      --card:rgba(255,255,255,.96);--shadow:0 8px 22px rgba(30,41,59,.05);
+      --grad:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%);
+      --grad-dark:linear-gradient(135deg,#0f172a 0%,#1e1b4b 45%,#312e81 100%);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--text);
+      font-family:Pretendard,Inter,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:14px}
+    .wrap{max-width:1180px;margin:0 auto;display:grid;gap:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .hero{background:var(--grad-dark);color:#fff;border-radius:22px;padding:20px;box-shadow:0 14px 30px rgba(30,27,75,.18)}
+    .hero-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+    .pill-row{display:flex;flex-wrap:wrap;gap:8px}
+    .pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12.5px;font-weight:500;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.14)}
+    .pill.period{background:rgba(124,58,237,.32);border-color:rgba(196,181,253,.40)}
+    .pill.edit{background:rgba(236,72,153,.28);border-color:rgba(251,207,232,.45)}
+    h1{margin:12px 0 0;font-size:33px;line-height:1.1;letter-spacing:-1.1px;font-weight:560}
+    .hero p{margin:8px 0 0;max-width:720px;color:#e8e8e8;line-height:1.55;font-size:15px;font-weight:500}
+    .hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+    .hero-btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 11px;font-size:12.5px;cursor:pointer;font-family:inherit}
+    .hero-btn.active{background:#fff;color:#312e81}
+    .current-box{min-width:220px;color:#fff;padding:4px 0;text-align:right;background:transparent;border:0;box-shadow:none}
+    .current-week{display:inline-block;font-size:34px;font-weight:560;letter-spacing:-1.2px;color:#fff;line-height:1;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.36);text-shadow:0 10px 28px rgba(0,0,0,.22)}
+    .current-period{margin-top:8px;font-size:15px;font-weight:500;letter-spacing:.18px;color:rgba(255,255,255,.78)}
+    .flow .content{padding:14px}
+    .flow-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    h3{margin:0;font-size:16.5px;font-weight:500;color:var(--text)}
+    .hint{margin:4px 0 0;color:var(--muted);font-size:13.5px;font-weight:500}
+    select,input,textarea{border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:7px 10px;font-weight:500;color:var(--text);font-size:14px;font-family:inherit}
+    textarea{resize:vertical;line-height:1.45}
+    .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:11px}
+    .week-btn{border:1px solid #e5e7eb;background:#f9fafb;color:#9ca3af;border-radius:11px;padding:8px 5px;cursor:pointer;text-align:center;font-family:inherit;transition:.14s ease}
+    .week-btn.scheduled{border-color:#dbeafe;background:#eff6ff;color:#1e40af}
+    .week-btn.active{border-color:var(--purple);background:var(--grad);color:#fff;box-shadow:0 8px 18px rgba(79,70,229,.22)}
+    .week-btn .w{font-size:12.5px;opacity:.85;font-weight:500}.week-btn .p{margin-top:2px;font-size:13px;font-weight:500}
+    .main-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:12px}
+    .block{padding:16px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+    .tag-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+    .tag{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12.5px;font-weight:500;border:1px solid transparent}
+    .tag.date{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.tag.priority{background:var(--grad);color:white}.tag.pending{background:#f4f4f5;color:#71717a}
+    .headline{margin:12px 0 0;font-size:24px;letter-spacing:-.45px;color:var(--text);font-weight:500;line-height:1.24}
+    .summary{margin:8px 0 0;color:#4b5563;line-height:1.58;font-size:15px;font-weight:500;white-space:pre-line}
+    .progress-box{min-width:120px}.label{font-size:12.5px;color:var(--muted);font-weight:500}
+    .progress-value{margin-top:3px;font-size:26px;font-weight:500;color:var(--text)}
+    .progress-bar{height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:7px}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:999px}
+    .section-title{margin:0 0 8px;font-size:16.5px;color:var(--text);font-weight:500}
+    .tasks{display:grid;gap:7px}.task{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);background:#fafafa;border-radius:13px;padding:10px}
+    .task-name{font-weight:500;color:var(--text);font-size:14.5px}.owner{color:var(--muted);font-size:13px;font-weight:500}
+    .status{border-radius:999px;padding:4px 8px;font-size:12.5px;font-weight:500;white-space:nowrap}
+    .status.done{background:#111827;color:#fff}.status.doing{background:#dbeafe;color:#1e40af}.status.need{background:#fdf2f8;color:#9d174d}.status.todo{background:#f5f3ff;color:#5b21b6}.status.carryover{background:#fff7ed;color:#9a3412}.status.none{background:#f4f4f5;color:#71717a}
+    .kpi-wrap{padding:14px}.kpi-list{display:grid;gap:8px;margin-top:10px}.kpi{border-radius:13px;padding:11px;border:1px solid}
+    .kpi.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}.kpi.purple{background:#f5f3ff;border-color:#ddd6fe;color:#4c1d95}.kpi.pink{background:#fdf2f8;border-color:#fbcfe8;color:#831843}
+    .kpi-title{font-size:12.5px;font-weight:500}.kpi-value{margin-top:4px;font-size:16.5px;font-weight:500;line-height:1.25}.kpi-desc{margin-top:4px;font-size:12.5px;opacity:.86;line-height:1.42;font-weight:500}
+    .bottom-grid{display:grid;grid-template-columns:1fr;gap:12px}.calendar{padding:18px}
+    .calendar-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+    .dow{text-align:center;font-size:12.5px;color:var(--muted);font-weight:500}
+    .day{min-height:56px;border:1px solid var(--line);background:#f9fafb;border-radius:10px;padding:5px;text-align:left;font-family:inherit}
+    button.day{cursor:default}.edit-mode button.day{cursor:pointer}
+    .day.has-event{background:#fff}.day.visit{background:linear-gradient(135deg,#dbeafe 0%,#eef2ff 100%);border-color:#93c5fd}
+    .day-num{font-size:12.5px;font-weight:500;color:var(--text)}
+    .event{margin-top:3px;border-left:3px solid;padding-left:4px;font-size:10.5px;line-height:1.15;font-weight:560;word-break:keep-all;overflow-wrap:normal}
+    .requests{padding:14px}.requests p{margin:4px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4;font-weight:500}
+    .req-list{display:grid;gap:7px;margin-top:10px}.req{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px}
+    .req.view{grid-template-columns:auto 1fr auto}.req-text{font-size:14px;color:#374151;font-weight:500}.carry{background:#fdf2f8;color:#9d174d;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:500}.carry.done{background:#111827;color:#fff}
+    .mini-btn{border:1px solid #e5e7eb;background:#fff;border-radius:9px;padding:5px 8px;font-size:12px;cursor:pointer;font-family:inherit}
+    .mini-btn.danger{border-color:#fbcfe8;background:#fdf2f8;color:#9d174d}.mini-btn.blue{border-color:#c7d2fe;background:#eef2ff;color:#3730a3}
+    .edit-panel{
+      padding:18px;
+      border-color:#c7d2fe;
+      background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
+      width:100%;
+      max-width:100%;
+    }
+    .edit-grid{
+      display:grid;
+      grid-template-columns:minmax(260px,1fr) minmax(220px,1fr);
+      gap:12px;
+      margin-top:12px;
+      width:100%;
+    }.field-label{font-size:13px;color:#6b7280;margin-bottom:6px}
+
+    .edit-panel input,
+    .edit-panel select,
+    .edit-panel textarea{
+      width:100%;
+      max-width:100%;
+      min-width:0;
+      display:block;
+    }
+    .edit-panel .flow-head{
+      width:100%;
+    }
+    .edit-panel-card .edit-panel{
+      width:100%;
+    }
+    .modal input,
+    .modal select{
+      width:100%;
+      max-width:100%;
+      display:block;
+    }
+
+    
+    .edit-panel-card{
+      width:100%;
+      max-width:100%;
+    }
+    #editTaskList > div{
+      grid-template-columns:minmax(420px,1fr) 130px 150px auto !important;
+      width:100%;
+    }
+    #editTaskList input,
+    #editTaskList select,
+    #editTaskList button{
+      min-height:38px;
+    }
+    #editTaskList input{
+      min-width:0;
+    }
+    @media(max-width:920px){
+      #editTaskList > div{
+        grid-template-columns:1fr !important;
+      }
+    }
+
+
+    .side-stack{display:grid;gap:12px;align-content:start}
+    .calendar-wide{grid-column:1/-1}
+    .calendar{padding:18px}
+    .calendar-grid.project-calendar{grid-template-columns:72px repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+    .week-row-label{min-height:116px;font-size:14px}
+    .day{min-height:116px;padding:8px;border-radius:12px}
+    .day-num{font-size:13px;margin-bottom:4px}
+    .event{font-size:12.5px;line-height:1.28;font-weight:560;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+    .bottom-grid{grid-template-columns:1fr}
+    .requests-card .requests{padding:14px}
+
+
+    /* Studio MONO logo-integrated header */
+    .hero{position:relative;overflow:hidden;padding:18px 20px;background:linear-gradient(135deg,#0b1020 0%,#111827 45%,#1e1b4b 100%)}
+    .hero::before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle at 35% 20%,rgba(255,255,255,.10),transparent 28%),radial-gradient(circle at 70% 0%,rgba(255,212,0,.10),transparent 24%);pointer-events:none}
+    .hero-inner{position:relative;z-index:1;align-items:stretch}
+    .hero-brand{display:flex;align-items:center;gap:18px;min-width:0;flex:1}
+    .logo-panel{width:192px;height:192px;flex:0 0 192px;border-radius:24px;overflow:hidden;background:#111827;border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 40px rgba(0,0,0,.24)}
+    .logo-panel img{width:100%;height:100%;object-fit:cover;display:block}
+    .hero-copy{min-width:0;display:flex;flex-direction:column;justify-content:center}
+    .hero-copy h1{margin-top:10px;font-size:31px;line-height:1.12}
+    .brand-subline{margin-top:9px;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.70);font-size:13px;letter-spacing:.28em;text-transform:uppercase;font-weight:500}
+    .brand-subline::before,.brand-subline::after{content:"";height:1px;width:42px;background:linear-gradient(90deg,transparent,#facc15)}
+    .brand-subline::after{background:linear-gradient(90deg,#facc15,transparent)}
+    .hero-actions{margin-top:12px}
+    .current-box{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-left:18px;min-width:210px}
+    .brand-strip{display:flex;align-items:center;gap:8px;margin-top:8px;color:rgba(255,255,255,.70);font-size:12px;font-weight:500;justify-content:flex-end}
+    .brand-dot{width:7px;height:7px;border-radius:999px;background:#facc15;box-shadow:0 0 12px rgba(250,204,21,.65)}
+    .summary{white-space:pre-line}
+    .calendar-shell{grid-column:1/-1}
+    .bottom-grid{grid-template-columns:1fr}
+    .day{min-height:96px;padding:8px}
+    .event{font-size:12px;line-height:1.32;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line}
+    @media(max-width:920px){
+      .hero-brand{align-items:flex-start;gap:13px}.logo-panel{width:94px;height:94px;flex-basis:94px;border-radius:18px}.hero-copy h1{font-size:25px}.brand-subline{font-size:11px;letter-spacing:.18em}.current-box{align-items:flex-start;text-align:left;padding-left:0}.day{min-height:82px}.event{font-size:11px}
+    }
+    @media(max-width:640px){
+      .hero-brand{flex-direction:column}.logo-panel{width:108px;height:108px}.brand-subline::before,.brand-subline::after{width:24px}.hero-copy h1{font-size:24px}
+    }
+
+
+
+    /* Studio MONO unified compact hero */
+    .hero{
+      position:relative;
+      overflow:hidden;
+      padding:22px 24px;
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(circle at 18% 16%, rgba(255,255,255,.12), transparent 24%),
+        radial-gradient(circle at 70% 0%, rgba(250,204,21,.12), transparent 22%),
+        linear-gradient(145deg,#15171b 0%,#10131a 46%,#080d18 100%);
+      color:#fff;
+      border-radius:26px;
+      box-shadow:0 24px 60px rgba(15,23,42,.24);
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(90deg,transparent 0%,rgba(255,255,255,.045) 48%,transparent 100%),
+        radial-gradient(ellipse at center, transparent 0%, transparent 58%, rgba(0,0,0,.26) 100%);
+      pointer-events:none;
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      left:26px;
+      right:26px;
+      bottom:0;
+      height:2px;
+      background:linear-gradient(90deg,transparent,rgba(250,204,21,.95),transparent);
+      opacity:.86;
+      pointer-events:none;
+    }
+    .hero-inner{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 190px;
+      gap:18px;
+      align-items:center;
+    }
+    .hero-brand{
+      position:relative;
+      display:grid;
+      grid-template-columns:192px minmax(0,1fr);
+      align-items:center;
+      gap:18px;
+      min-width:0;
+      padding:0;
+      border:0;
+      background:transparent;
+      box-shadow:none;
+      backdrop-filter:none;
+    }
+    .hero-brand::before{display:none}
+    .logo-panel{
+      position:relative;
+      width:192px;
+      height:192px;
+      flex:0 0 192px;
+      border-radius:24px;
+      overflow:hidden;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(250,204,21,.24);
+      box-shadow:0 16px 34px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.04) inset;
+    }
+    .logo-panel::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.08),transparent 35%),linear-gradient(180deg,transparent 62%,rgba(0,0,0,.12));
+      pointer-events:none;
+    }
+    .logo-panel img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      filter:contrast(1.03) brightness(.98);
+    }
+    .hero-copy{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:0;
+    }
+    .hero-copy .pill-row{gap:7px;margin-bottom:10px}
+    .hero-copy .pill{
+      border-color:rgba(250,204,21,.22);
+      background:rgba(255,255,255,.065);
+      color:rgba(255,255,255,.82);
+    }
+    .hero-copy .pill.period{background:rgba(250,204,21,.10);border-color:rgba(250,204,21,.30);color:#f8fafc}
+    .hero-copy .pill.edit{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.38);color:#facc15}
+    .hero-copy h1{
+      margin:0;
+      font-size:32px;
+      line-height:1.08;
+      letter-spacing:-1.05px;
+      font-weight:620;
+      color:#f8fafc;
+    }
+    .brand-subline{
+      margin-top:10px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:rgba(255,255,255,.80);
+      font-size:12px;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+      font-weight:560;
+      white-space:nowrap;
+    }
+    .brand-subline::before,.brand-subline::after{
+      content:"";
+      height:1px;
+      width:42px;
+      background:linear-gradient(90deg,transparent,#facc15);
+      box-shadow:0 0 12px rgba(250,204,21,.55);
+    }
+    .brand-subline::after{background:linear-gradient(90deg,#facc15,transparent)}
+    .hero p{
+      margin:11px 0 0;
+      max-width:680px;
+      color:rgba(255,255,255,.74);
+      line-height:1.58;
+      font-size:14.5px;
+      font-weight:500;
+    }
+    .hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .hero-btn{
+      border:1px solid rgba(250,204,21,.24);
+      background:rgba(255,255,255,.06);
+      color:#f8fafc;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12.5px;
+      cursor:pointer;
+      font-family:inherit;
+      transition:.14s ease;
+    }
+    .hero-btn:hover{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.42)}
+    .hero-btn.active{background:#f8fafc;color:#111317;border-color:#fff}
+    .current-box{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:flex-end;
+      text-align:right;
+      padding:0 0 0 22px;
+      border-radius:0;
+      border:0;
+      border-left:1px solid rgba(250,204,21,.38);
+      background:transparent;
+      box-shadow:none;
+    }
+    .current-week{
+      display:block;
+      font-size:38px;
+      font-weight:650;
+      letter-spacing:-1.2px;
+      color:#fff;
+      line-height:.98;
+      padding-bottom:10px;
+      border-bottom:1px solid rgba(250,204,21,.56);
+      text-shadow:0 14px 32px rgba(0,0,0,.28);
+    }
+    .current-period{margin-top:10px;font-size:15px;font-weight:540;letter-spacing:.15px;color:rgba(255,255,255,.78)}
+    .brand-strip{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:8px;
+      margin-top:18px;
+      color:rgba(255,255,255,.66);
+      font-size:10.5px;
+      letter-spacing:.16em;
+      font-weight:620;
+      text-transform:uppercase;
+    }
+    .brand-dot{width:7px;height:7px;border-radius:999px;background:#facc15;box-shadow:0 0 16px rgba(250,204,21,.75)}
+    @media(max-width:920px){
+      .hero{padding:18px}.hero-inner{grid-template-columns:1fr}.hero-brand{grid-template-columns:102px minmax(0,1fr);gap:15px}.hero-brand::before{display:none}.logo-panel{width:102px;height:102px;border-radius:18px}.hero-copy h1{font-size:26px}.brand-subline{font-size:10.5px;letter-spacing:.18em}.brand-subline::before,.brand-subline::after{width:28px}.current-box{align-items:flex-start;text-align:left;border-left:0;border-top:1px solid rgba(250,204,21,.32);padding:16px 0 0}.current-week{font-size:32px}
+    }
+    @media(max-width:640px){
+      .hero-brand{grid-template-columns:86px minmax(0,1fr);gap:12px}.hero-brand::before{display:none}.logo-panel{width:86px;height:86px;border-radius:16px}.hero-copy h1{font-size:23px}.brand-subline{white-space:normal}.hero-actions{gap:7px}.hero-btn{padding:7px 10px}
+    }
+
+
+
+    /* Week 5 · Week 6 unified blue tone */
+    .week-btn.week-5,
+    .week-btn.week-6{
+      border-color:#dbeafe;
+      background:#eff6ff;
+      color:#1e40af;
+    }
+    .week-btn.week-5.active,
+    .week-btn.week-6.active{
+      border-color:#2563eb;
+      background:linear-gradient(135deg,#2563eb 0%,#3b82f6 100%);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(37,99,235,.22);
+    }
+    .week-row-label.week-5,
+    .week-row-label.week-6{
+      background:#eff6ff;
+      border-color:#93c5fd;
+      color:#1e40af;
+    }
+    .week-row-label.week-5.active,
+    .week-row-label.week-6.active{
+      background:#dbeafe;
+      border-color:#2563eb;
+      color:#1e3a8a;
+      box-shadow:0 0 0 2px rgba(37,99,235,.12);
+    }
+    .day.week-5,
+    .day.week-6{
+      background:linear-gradient(180deg,#ffffff 0%,#eff6ff 100%);
+      border-color:#bfdbfe;
+    }
+    .day.week-5.visit,
+    .day.week-6.visit{
+      background:linear-gradient(135deg,#dbeafe 0%,#eff6ff 100%);
+      border-color:#60a5fa;
+    }
+
+
+    .calendar-head-3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+    .calendar-head-3 #monthSelect{justify-self:end}
+    .calendar-month-title{font-size:20px;font-weight:650;color:#1e3a8a;letter-spacing:-.35px;text-align:center;white-space:nowrap}
+    @media(max-width:720px){.calendar-head-3{grid-template-columns:1fr}.calendar-head-3 #monthSelect{justify-self:stretch}.calendar-month-title{grid-row:1;text-align:left}.calendar-head-3>div:first-child{grid-row:2}}
+    footer{text-align:center;color:var(--muted);font-size:13.5px;padding:4px 0;font-weight:500}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+    .modal-backdrop.open{display:flex}.modal{width:min(520px,100%);background:#fff;border-radius:22px;border:1px solid #e5e7eb;box-shadow:0 30px 80px rgba(15,23,42,.24);padding:18px}
+    .modal h3{font-size:18px}.modal-fields{display:grid;gap:10px;margin-top:14px}.modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}.modal-actions .right{display:flex;gap:8px;flex-wrap:wrap}
+    
+    .calendar-grid.project-calendar{
+      grid-template-columns:58px repeat(7,1fr);
+    }
+    .week-row-label{
+      min-height:56px;
+      border:1px solid #fecaca;
+      border-radius:10px;
+      background:#fff5f5;
+      color:#dc2626;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:13px;
+      font-weight:700;
+      text-align:center;
+      line-height:1;
+      padding:4px;
+    }
+    .week-row-label.active{
+      background:#fee2e2;
+      border-color:#ef4444;
+      color:#b91c1c;
+      box-shadow:0 0 0 2px rgba(239,68,68,.10);
+    }
+    .day.today{
+      border:2px solid #ef4444 !important;
+      box-shadow:0 0 0 2px rgba(239,68,68,.12);
+      position:relative;
+    }
+    .day.today::after{
+      content:"TODAY";
+      position:absolute;
+      top:4px;
+      right:5px;
+      font-size:8px;
+      line-height:1;
+      padding:2px 4px;
+      border-radius:999px;
+      background:#fee2e2;
+      color:#991b1b;
+      letter-spacing:.2px;
+    }
+    @media(max-width:920px){
+      .calendar-grid.project-calendar{
+        grid-template-columns:44px repeat(7,1fr);
+      }
+      .week-row-label{
+        font-size:10.5px;
+        padding:3px;
+      }
+      .day.today::after{
+        display:none;
+      }
+    }
+
+    @media(max-width:920px){.main-grid,.bottom-grid,.edit-grid{grid-template-columns:1fr}.week-grid{grid-template-columns:repeat(4,1fr)}.task{grid-template-columns:1fr auto}.owner{display:none}}
+    @media(max-width:560px){.week-grid{grid-template-columns:repeat(2,1fr)}}
+  
+
+/* 2026-06-29 refreshed internal blue dashboard */
+:root{--blue:#2563eb;--indigo:#1d4ed8;--purple:#2563eb;--pink:#0ea5e9;--bg1:#f5f9ff;--bg2:#eaf2ff;--grad:linear-gradient(135deg,#1d4ed8 0%,#3b82f6 100%);--grad-dark:linear-gradient(135deg,#0b3b8f 0%,#1559c7 55%,#3b82f6 100%)}
+body{background:linear-gradient(180deg,#f7fbff 0%,#eaf2ff 100%)}
+.wrap{max-width:1320px;gap:14px}
+.hero{padding:30px 32px;border-radius:24px;background:linear-gradient(135deg,#082f78 0%,#1559c7 55%,#3b82f6 100%);border:1px solid rgba(255,255,255,.2);box-shadow:0 22px 50px rgba(30,64,175,.24)}
+.hero::before{background:radial-gradient(circle at 8% 10%,rgba(255,255,255,.19),transparent 30%),linear-gradient(120deg,transparent 45%,rgba(255,255,255,.08) 45%,rgba(255,255,255,.08) 47%,transparent 47%)}
+.hero::after{height:4px;left:32px;right:32px;background:linear-gradient(90deg,#93c5fd,#fff,#60a5fa)}
+.hero-inner{grid-template-columns:minmax(0,1fr) 250px;gap:32px}
+.hero-copy{padding:4px 0}.hero-kicker{margin:15px 0 7px;font-size:12px;font-weight:700;letter-spacing:.24em;color:#bfdbfe}
+.hero-copy h1{font-size:36px;letter-spacing:-1.2px}.hero p{max-width:790px;color:#dbeafe}
+.hero-copy .pill,.hero-copy .pill.period,.hero-copy .pill.edit{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff}
+.hero-btn{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.11)}.hero-btn:hover,.hero-btn.active{background:#fff;color:#1d4ed8;border-color:#fff}.hero-btn:disabled{opacity:.42;cursor:not-allowed;background:rgba(255,255,255,.08);color:#dbeafe}
+.current-box{border-left:1px solid rgba(191,219,254,.6)}.current-label{font-size:11px;font-weight:700;letter-spacing:.18em;color:#bfdbfe;margin-bottom:12px}.current-week{border-bottom-color:#bfdbfe}.brand-dot{background:#fff;box-shadow:0 0 16px rgba(255,255,255,.8)}
+.card{border-color:#dbeafe;box-shadow:0 10px 24px rgba(30,64,175,.06)}
+.flow-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.flow-actions select{min-width:210px}.add-week-btn{padding:8px 12px;font-weight:650}
+.week-grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.week-btn.active{border-color:#1d4ed8;background:linear-gradient(135deg,#1d4ed8,#3b82f6);box-shadow:0 8px 18px rgba(37,99,235,.24)}
+.main-grid-wide{display:block}.main-grid-wide>section.card{width:100%}.block{padding:24px}.headline{font-size:28px}.summary{max-width:1050px}.tasks{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.task{min-height:62px;background:#fff}
+.progress-box{min-width:170px}.progress-fill{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
+.tag.priority{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}.tag.date{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.edit-panel{border-color:#bfdbfe;background:linear-gradient(180deg,#fff,#f5f9ff)}
+.calendar-wide{border-color:#bfdbfe}.day.today{border-color:#2563eb!important;box-shadow:0 0 0 2px rgba(37,99,235,.14)}.day.today::after{background:#dbeafe;color:#1e40af}
+.week-row-label{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}.week-row-label.active{background:#dbeafe;border-color:#2563eb;color:#1e3a8a;box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+@media(max-width:920px){.hero-inner{grid-template-columns:1fr}.current-box{border-left:0;border-top:1px solid rgba(191,219,254,.55);padding-top:18px}.tasks{grid-template-columns:1fr}}
+@media(max-width:640px){.hero{padding:22px 18px}.hero-copy h1{font-size:28px}.flow-actions{width:100%}.flow-actions select,.add-week-btn{width:100%}}
+
+
+/* Mobile layout refinement · 2026-06-29 */
+.calendar-wide{overflow:hidden}
+.calendar-scroll{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:#93c5fd #eff6ff}
+.calendar-scroll::-webkit-scrollbar{height:8px}
+.calendar-scroll::-webkit-scrollbar-track{background:#eff6ff;border-radius:999px}
+.calendar-scroll::-webkit-scrollbar-thumb{background:#93c5fd;border-radius:999px}
+.calendar-grid.project-calendar{min-width:900px}
+
+@media(max-width:720px){
+  body{padding:8px}
+  .wrap{gap:10px}
+  .card{border-radius:14px}
+  .hero{padding:20px 16px;border-radius:18px}
+  .hero-inner{gap:16px}
+  .hero-copy h1{font-size:25px;line-height:1.18}
+  .hero p{font-size:13.5px;line-height:1.55}
+  .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .hero-btn{width:100%;min-height:40px;padding:8px 9px}
+  .current-box{padding-top:14px}
+  .current-week{font-size:29px}
+  .current-period{font-size:14px}
+  .flow .content,.block,.edit-panel,.calendar{padding:14px}
+  .flow-head{align-items:stretch}
+  .flow-actions{display:grid;grid-template-columns:1fr;width:100%}
+  .flow-actions select,.add-week-btn{width:100%;min-height:42px}
+  .week-grid{display:flex;overflow-x:auto;gap:8px;padding:2px 0 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .week-btn{flex:0 0 132px;min-height:60px;scroll-snap-align:start}
+  .topline{display:block}
+  .headline{font-size:22px;line-height:1.32;margin-top:10px}
+  .summary{font-size:14px;line-height:1.62}
+  .progress-box{margin-top:16px;min-width:0;width:100%}
+  .progress-value{font-size:23px}
+  .tasks{grid-template-columns:1fr}
+  .task{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;min-height:0;padding:11px}
+  .task-name{font-size:14px;line-height:1.45}
+  .task .owner{display:block;grid-column:1;font-size:12px}
+  .task .status{grid-column:2;grid-row:1/3;align-self:center}
+  .edit-grid{grid-template-columns:1fr}
+  .edit-grid>div{grid-column:1!important}
+  #editTaskList>div{grid-template-columns:1fr!important;padding:10px;border:1px solid #dbeafe;border-radius:12px;background:#fff}
+  #editTaskList input,#editTaskList select,#editTaskList button{width:100%;min-height:42px}
+  .calendar-head-3{display:grid;grid-template-columns:1fr;gap:9px}
+  .calendar-month-title{grid-row:1;text-align:center;font-size:19px}
+  .calendar-head-3>div:first-child{grid-row:2}
+  .calendar-head-3 #monthSelect{grid-row:3;width:100%;justify-self:stretch;min-height:42px}
+  .calendar-scroll{margin-top:10px;border:1px solid #dbeafe;border-radius:12px;background:#fff}
+  .calendar-grid.project-calendar{min-width:830px;grid-template-columns:56px repeat(7,110px);gap:5px;margin:0;padding:10px}
+  .week-row-label{min-height:102px;font-size:12px;position:sticky;left:0;z-index:3;box-shadow:4px 0 8px rgba(30,64,175,.06)}
+  .dow{position:sticky;top:0;z-index:2;background:#fff;padding:5px 0;font-size:12px}
+  .dow:first-child{left:0;z-index:4}
+  .day{min-height:102px;padding:7px;border-radius:10px}
+  .day-num{font-size:12px;margin-bottom:5px}
+  .event{font-size:11px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;border-left-width:3px;padding-left:5px}
+  footer{font-size:11.5px;line-height:1.5;padding:4px 8px}
+}
+
+@media(max-width:420px){
+  .hero-actions{grid-template-columns:1fr}
+  .hero-copy h1{font-size:23px}
+  .headline{font-size:20px}
+  .week-btn{flex-basis:122px}
+  .calendar-grid.project-calendar{grid-template-columns:52px repeat(7,104px);min-width:790px}
+}
+
+
+/* Pro management features */
+.version-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:#dbeafe}.version-chip{padding:5px 8px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.08)}
+.github-notice{padding:12px 16px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;border-radius:14px;font-size:13px;line-height:1.5}.github-notice strong{font-weight:700}
+.week-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}.summary-stat{padding:11px;border:1px solid #dbeafe;background:#f8fbff;border-radius:12px}.summary-stat .n{font-size:20px;font-weight:700;color:#1d4ed8}.summary-stat .t{font-size:11.5px;color:#64748b;margin-top:2px}
+.drag-handle{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;font-size:18px;color:#64748b;text-align:center}.dragging{opacity:.45}.drag-over{outline:2px solid #60a5fa;outline-offset:2px}
+.calendar-nav{display:flex;align-items:center;justify-content:center;gap:8px}.calendar-nav button{width:34px;height:34px;border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:10px;cursor:pointer;font-size:18px}.calendar-nav button:disabled{opacity:.35;cursor:not-allowed}
+.event-stack{display:grid;gap:3px;margin-top:3px}.event-stack .event{margin-top:0}.modal-event-list{display:grid;gap:6px;margin-top:10px}.modal-event-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;font-size:13px}
+.backup-status{font-size:11.5px;color:#bfdbfe;margin-top:8px}
+@media(max-width:640px){.week-summary{grid-template-columns:repeat(2,1fr)}.github-notice{font-size:12px}.calendar-nav{justify-content:flex-start}.version-strip{gap:5px}}
+
+/* Refined task editor proportions and neutral calendar weeks */
+#editTaskList > div{
+  grid-template-columns:42px minmax(280px,1fr) 132px 150px 72px !important;
+  gap:8px !important;
+}
+#editTaskList .drag-handle{
+  width:42px;height:38px;display:flex;align-items:center;justify-content:center;
+  border:1px solid #dbeafe;border-radius:10px;background:#f8fbff;font-size:20px;
+}
+#editTaskList .mini-btn.danger{
+  width:72px;min-width:72px;padding:7px 10px;white-space:nowrap;
+}
+.day.week-5,.day.week-6,.day.week-5.visit,.day.week-6.visit{
+  background:#f9fafb;border-color:var(--line);
+}
+.day.week-5.has-event,.day.week-6.has-event{background:#fff}
+.week-row-label.week-5,.week-row-label.week-6{
+  background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;
+}
+@media(max-width:920px){
+  #editTaskList > div{grid-template-columns:42px 1fr !important;}
+  #editTaskList .drag-handle{grid-row:1 / span 4;align-self:stretch;height:auto;min-height:42px}
+  #editTaskList input,#editTaskList select{grid-column:2}
+  #editTaskList .mini-btn.danger{grid-column:2;width:100%;min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<header class="hero">
+<div class="hero-inner">
+<div class="hero-copy">
+<div class="pill-row">
+<div class="pill">STUDIO MONO · INTERNAL</div>
+<div class="pill period">NEW WORKFLOW · 2026.06.29</div>
+<div class="pill edit" id="editPill" style="display: inline-flex;">EDIT MODE</div>
+</div>
+<div class="hero-kicker">WEEKLY OPERATIONS DASHBOARD</div>
+<h1>스튜디오 모노 내부 실행 대시보드</h1>
+<p>2026년 6월 29일부터 새로 운영하는 주간 실행 보드입니다. 주차별 목표, 작업, 진행률과 월간 일정을 한 화면에서 관리합니다.</p>
+<div class="hero-actions">
+<button class="hero-btn active" id="editToggle">보기 모드로 전환</button>
+<button class="hero-btn" id="undoBtn" type="button" style="display: inline-block;">↶ 되돌리기</button>
+<button class="hero-btn" id="redoBtn" type="button" disabled="" style="display: inline-block;">↷ 다시 실행</button>
+<button class="hero-btn" id="backupBtn" style="display: inline-block;">JSON 백업</button>
+<button class="hero-btn" id="importBtn" type="button" style="display: inline-block;">JSON 불러오기</button>
+<input id="importFile" type="file" accept="application/json,.json" hidden="">
+<button class="hero-btn" id="exportHtmlBtn" style="display: inline-block;">index.html 내보내기</button>
+<button class="hero-btn" id="resetBtn" style="display: inline-block;">초기값 복원</button>
+</div>
+</div>
+<div class="current-box">
+<div class="current-label">CURRENT CYCLE</div>
+<div class="current-week" id="currentWeek">Week 1</div>
+<div class="current-period" id="currentPeriod">6/29 - 7/5</div>
+<div class="brand-strip"><span class="brand-dot"></span><span>MONO BLUE BOARD</span></div><div class="backup-status" id="backupStatus">자동 백업 오후 04:48 · 10개</div>
+</div>
+</div>
+<div class="version-strip"><span class="version-chip" id="dataVersionChip">DATA v136</span><span class="version-chip" id="updatedAtChip">업데이트 2026. 6. 29. 오후 4:48:04</span></div>
+</header>
+<div class="github-notice"><strong>GitHub 게시 안내</strong> · 브라우저 편집 내용은 GitHub 저장소에 자동 반영되지 않습니다. 공유용 갱신 시 HTML 내보내기 후 저장소의 <code>index.html</code>을 교체하고 커밋하세요.</div>
+<section class="card flow">
+<div class="content">
+<div class="flow-head">
+<div>
+<h3>프로젝트 진행 흐름</h3>
+<p class="hint">2026년 6월 29일을 Week 1로 설정했습니다. 필요할 때 새 주차를 추가합니다.</p>
+</div>
+<div class="flow-actions"><select id="weekSelect"></select><button class="mini-btn blue add-week-btn" id="addWeekBtn" type="button" style="display: inline-block;">+ 주차 추가</button></div></div>
+<div class="week-grid" id="weekGrid"></div>
+</div>
+</section>
+<section class="card edit-panel-card" id="editPanel" style="display: none; width: 100%; max-width: 100%;">
+<div class="edit-panel">
+<div class="flow-head">
+<div>
+<h3>내부 편집 패널</h3>
+<p class="hint">수정 내용은 현재 브라우저에 자동 저장됩니다.</p>
+</div>
+</div>
+<div class="edit-grid">
+<div><div class="field-label">기간</div><input id="editPeriod"></div>
+<div style="grid-column:1/-1"><div class="field-label">헤드라인</div><input id="editHeadline"></div>
+<div style="grid-column:1/-1"><div class="field-label">요약</div><textarea id="editSummary" rows="3"></textarea></div>
+<div><div class="field-label">진행률</div><input id="editProgress" max="100" min="0" type="range"><div class="hint" id="editProgressText">0%</div></div>
+</div>
+<div style="margin-top:14px">
+<div class="flow-head"><h3 style="font-size:14.5px">작업 리스트 편집</h3><button class="mini-btn blue" id="addTaskBtn">+ 작업 추가</button></div>
+<div id="editTaskList" style="display:grid;gap:8px;margin-top:10px"></div>
+</div>
+</div>
+</section>
+<section class="main-grid main-grid-wide">
+<section class="card">
+<div class="block">
+<div class="topline">
+<div>
+<div class="tag-row"><span class="tag date" id="weekTag">Week 1 · 6/29 - 7/5</span></div>
+<h2 class="headline" id="headline">test</h2><p class="summary" id="summary">test</p>
+</div>
+<div class="progress-box"><div class="label">진행률</div><div class="progress-value" id="progressText">0%</div><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%;"></div></div></div>
+</div>
+<div class="week-summary" id="weekSummary"><div class="summary-stat"><div class="n">4</div><div class="t">전체 작업</div></div><div class="summary-stat"><div class="n">1</div><div class="t">완료</div></div><div class="summary-stat"><div class="n">1</div><div class="t">진행 중</div></div><div class="summary-stat"><div class="n">1</div><div class="t">예정</div></div><div class="summary-stat"><div class="n">1</div><div class="t">이월</div></div></div><div style="margin-top:14px"><h3 class="section-title">이번 주 작업</h3><div class="tasks" id="taskList"></div></div>
+</div>
+</section>
+</section>
+<section class="bottom-grid">
+<section class="card calendar-wide">
+<div class="calendar">
+<div class="calendar-head calendar-head-3">
+<div><h3>월간 캘린더</h3><p class="hint" id="calendarHint">편집 모드: 날짜를 클릭해 일정을 추가·수정합니다.</p></div>
+<div class="calendar-nav"><button id="prevMonthBtn" type="button" aria-label="이전 달">‹</button><div class="calendar-month-title" id="calendarMonthTitle">2026년 8월</div><button id="nextMonthBtn" type="button" aria-label="다음 달">›</button></div>
+<select id="monthSelect"><option value="2026-06">2026년 6월</option><option value="2026-07">2026년 7월</option><option value="2026-08">2026년 8월</option><option value="2026-09">2026년 9월</option><option value="2026-10">2026년 10월</option><option value="2026-11">2026년 11월</option><option value="2026-12">2026년 12월</option></select>
+</div>
+<div class="calendar-scroll" id="calendarScroll"><div class="calendar-grid project-calendar" id="calendarGrid"><div style="grid-column:1/-1;padding:24px;text-align:center;color:#64748b;border:1px dashed #bfdbfe;border-radius:12px;background:#f8fbff">대시보드를 표시하려면 JavaScript 실행이 가능한 브라우저에서 열어주세요.</div></div></div>
+</div>
+</section>
+</section>
+<footer>© 2026 Space MONO × SH. Weekly dashboard for Studio MONO operations.</footer>
+</div>
+<div class="modal-backdrop" id="eventModal">
+<div class="modal">
+<h3>캘린더 일정 편집</h3>
+<p class="hint" id="modalDateText">2026-07-01</p>
+<div class="modal-event-list" id="modalEventList"></div><div class="modal-fields">
+<div><div class="field-label">일정 내용</div><input id="modalEventLabel" placeholder="예: 논현 미팅"></div>
+<div><div class="field-label">일정 유형</div><select id="modalEventType"><option value="visit">논현 미팅</option><option value="work">작업</option><option value="release">배포</option><option value="request">요청</option><option value="start">시작</option></select></div>
+</div>
+<div class="modal-actions"><button class="mini-btn danger" id="deleteEventBtn">해당 날짜 전체 삭제</button><div class="right"><button class="mini-btn" id="cancelEventBtn">취소</button><button class="mini-btn blue" id="saveEventBtn">저장</button></div></div>
+</div>
+</div>
+<script data-version="mono-pro-1782719284870" id="dashboard-data" type="application/json">
+{
+  "meta": {
+    "schemaVersion": 2,
+    "dataVersion": 136,
+    "updatedAt": "2026-06-29T07:48:04.870Z",
+    "updatedBy": "MONO"
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "label": "Week 1",
+      "period": "6/29 - 7/5",
+      "headline": "test",
+      "summary": "test",
+      "progress": 0,
+      "status": "scheduled",
+      "tasks": [
+        {
+          "name": "test",
+          "status": "진행 중",
+          "owner": "MONO"
+        },
+        {
+          "name": "test",
+          "status": "예정",
+          "owner": "MONO"
+        },
+        {
+          "name": "test",
+          "status": "이월",
+          "owner": "MONO"
+        },
+        {
+          "name": "test",
+          "status": "완료",
+          "owner": "MONO"
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "label": "Week 2",
+      "period": "7/6 - 7/12",
+      "headline": "새 주차 실행 계획",
+      "summary": "이번 주의 핵심 목표와 실행 내용을 입력합니다.",
+      "priority": "중간",
+      "progress": 0,
+      "status": "scheduled",
+      "tasks": [
+        {
+          "name": "새 작업을 입력하세요",
+          "status": "예정",
+          "owner": "MONO"
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "label": "Week 3",
+      "period": "7/13 - 7/19",
+      "headline": "새 주차 실행 계획",
+      "summary": "이번 주의 핵심 목표와 실행 내용을 입력합니다.",
+      "priority": "중간",
+      "progress": 0,
+      "status": "scheduled",
+      "tasks": [
+        {
+          "name": "새 작업을 입력하세요",
+          "status": "예정",
+          "owner": "MONO"
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "label": "Week 4",
+      "period": "7/20 - 7/26",
+      "headline": "새 주차 실행 계획",
+      "summary": "이번 주의 핵심 목표와 실행 내용을 입력합니다.",
+      "priority": "중간",
+      "progress": 0,
+      "status": "scheduled",
+      "tasks": [
+        {
+          "name": "새 작업을 입력하세요",
+          "status": "예정",
+          "owner": "MONO"
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "label": "Week 5",
+      "period": "7/27 - 8/2",
+      "headline": "새 주차 실행 계획",
+      "summary": "이번 주의 핵심 목표와 실행 내용을 입력합니다.",
+      "priority": "중간",
+      "progress": 0,
+      "status": "scheduled",
+      "tasks": [
+        {
+          "name": "새 작업을 입력하세요",
+          "status": "예정",
+          "owner": "MONO"
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "label": "Week 6",
+      "period": "8/3 - 8/9",
+      "headline": "새 주차 실행 계획",
+      "summary": "이번 주의 핵심 목표와 실행 내용을 입력합니다.",
+      "priority": "중간",
+      "progress": 0,
+      "status": "scheduled",
+      "tasks": [
+        {
+          "name": "새 작업을 입력하세요",
+          "status": "예정",
+          "owner": "MONO"
+        }
+      ]
+    }
+  ],
+  "kpis": [],
+  "requests": [],
+  "events": [
+    {
+      "date": "2026-06-29",
+      "label": "새 대시보드 운영 시작",
+      "type": "work",
+      "id": "mqywn4jhiqm219"
+    }
+  ]
+}
+</script><script>
+(function(){
+  const DASHBOARD_DATA_NODE = document.getElementById("dashboard-data");
+  const EMBEDDED_DATA_VERSION = DASHBOARD_DATA_NODE?.dataset?.version || "week8-20260629";
+  const STORAGE_KEY = "studio-mono-dashboard-internal-" + EMBEDDED_DATA_VERSION;
+  const PROJECT_START = new Date(2026, 5, 29);
+  const PROJECT_END = new Date(2035, 11, 31);
+
+  function readEmbeddedDefaultData(){
+    try { return JSON.parse(DASHBOARD_DATA_NODE?.textContent || "{}"); }
+    catch(e){ console.error("Failed to parse embedded dashboard data", e); return {weeks:[], kpis:[], requests:[], events:[]}; }
+  }
+  const defaultData = readEmbeddedDefaultData();
+  function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+  function loadData(){
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : clone(defaultData); }
+    catch(e){ return clone(defaultData); }
+  }
+  let data = loadData();
+  data.meta ||= {schemaVersion:2,dataVersion:1,updatedAt:null,updatedBy:"MONO"};
+  data.weeks ||= []; data.kpis ||= []; data.requests ||= []; data.events ||= [];
+  data.events = data.events.map(e => ({...e, id:e.id || (Date.now().toString(36)+Math.random().toString(36).slice(2,8))}));
+  data.requests = data.requests.map(req => ({completedWeek:null, ...req}));
+
+  function todayLocal(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dateKeyFromDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+  function monthKeyFromDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; }
+  function initialMonth(){ const key = monthKeyFromDate(todayLocal()); const allowed = ["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"]; return allowed.includes(key) ? key : "2026-06"; }
+  function projectWeekNumber(date){
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    if(d < PROJECT_START || d > PROJECT_END) return null;
+    return Math.floor((d - PROJECT_START) / (7 * 24 * 60 * 60 * 1000)) + 1;
+  }
+  function initialWeek(){ const w = projectWeekNumber(todayLocal()); const max = Math.max(...data.weeks.map(x => Number(x.week) || 1)); return w && w >= 1 && w <= max ? w : max; }
+
+  let selectedWeek = initialWeek();
+  let selectedMonth = initialMonth();
+  let editMode = false;
+  let editingDate = null;
+  const undoStack = [];
+  const redoStack = [];
+  const HISTORY_LIMIT = 100;
+  const TYPING_GROUP_DELAY = 1200;
+  let historyGroupKey = null;
+  let historyGroupLastAt = 0;
+  const AUTO_BACKUP_KEY = STORAGE_KEY + "-auto-backups";
+  const AUTO_BACKUP_LIMIT = 10;
+  let lastAutoBackupAt = 0;
+
+  function snapshot(){ return JSON.stringify(data); }
+  function updateHistoryButtons(){
+    const undo = byId("undoBtn"); const redo = byId("redoBtn");
+    if(undo) undo.disabled = undoStack.length === 0;
+    if(redo) redo.disabled = redoStack.length === 0;
+  }
+  function pushHistoryState(){
+    const state = snapshot();
+    if(undoStack[undoStack.length-1] !== state){
+      undoStack.push(state);
+      if(undoStack.length > HISTORY_LIMIT) undoStack.shift();
+    }
+    redoStack.length = 0;
+    updateHistoryButtons();
+  }
+  function endHistoryGroup(){
+    historyGroupKey = null;
+    historyGroupLastAt = 0;
+  }
+  function recordHistory(){
+    endHistoryGroup();
+    pushHistoryState();
+  }
+  function recordTypingHistory(key){
+    const now = Date.now();
+    const startsNewGroup = historyGroupKey !== key || (now - historyGroupLastAt) > TYPING_GROUP_DELAY;
+    if(startsNewGroup) pushHistoryState();
+    else {
+      redoStack.length = 0;
+      updateHistoryButtons();
+    }
+    historyGroupKey = key;
+    historyGroupLastAt = now;
+  }
+  function undoChange(){
+    endHistoryGroup();
+    if(!undoStack.length) return;
+    redoStack.push(snapshot());
+    data = JSON.parse(undoStack.pop());
+    saveData(); renderAll(); updateHistoryButtons();
+  }
+  function redoChange(){
+    endHistoryGroup();
+    if(!redoStack.length) return;
+    undoStack.push(snapshot());
+    data = JSON.parse(redoStack.pop());
+    saveData(); renderAll(); updateHistoryButtons();
+  }
+
+  function nowIso(){ return new Date().toISOString(); }
+  function stampData(){ data.meta ||= {}; data.meta.schemaVersion=2; data.meta.dataVersion=(Number(data.meta.dataVersion)||0)+1; data.meta.updatedAt=nowIso(); data.meta.updatedBy="MONO"; }
+  function autoBackup(force=false){
+    const now=Date.now(); if(!force && now-lastAutoBackupAt<30000) return;
+    let backups=[]; try{ backups=JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY)||"[]"); }catch(e){}
+    backups.unshift({createdAt:nowIso(),data:clone(data)}); backups=backups.slice(0,AUTO_BACKUP_LIMIT);
+    localStorage.setItem(AUTO_BACKUP_KEY,JSON.stringify(backups)); lastAutoBackupAt=now;
+    const el=byId("backupStatus"); if(el) el.textContent=`자동 백업 ${new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})} · ${backups.length}개`;
+  }
+  function saveData(){ stampData(); localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); autoBackup(); renderMeta(); }
+  function renderMeta(){
+    const v=byId("dataVersionChip"), u=byId("updatedAtChip");
+    if(v) v.textContent=`DATA v${data.meta?.dataVersion||1}`;
+    if(u) u.textContent=data.meta?.updatedAt ? `업데이트 ${new Date(data.meta.updatedAt).toLocaleString("ko-KR")}` : "업데이트 기록 없음";
+  }
+  function currentWeek(){ return data.weeks.find(w => Number(w.week) === Number(selectedWeek)) || data.weeks[0] || {week:1,label:"Week 1",period:"",headline:"",summary:"",priority:"",progress:0,status:"pending",tasks:[]}; }
+  function escapeHtml(str){ return String(str ?? "").replace(/[&<>"']/g, s => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[s])); }
+  function escapeAttr(str){ return escapeHtml(str); }
+  function statusClass(status){ if(status === "완료") return "done"; if(status === "진행 중") return "doing"; if(status === "확인 필요") return "need"; if(status === "예정") return "todo"; if(status === "이월") return "carryover"; return "none"; }
+  function eventMeta(type){ return type === "visit" ? {color:"#2563eb", text:"#1e40af"} : {color:"#9ca3af", text:"#374151"}; }
+  function byId(id){ return document.getElementById(id); }
+
+  function renderMode(){
+    byId("app")?.classList.toggle("edit-mode", editMode);
+    [["editPill","inline-flex"],["undoBtn","inline-block"],["redoBtn","inline-block"],["backupBtn","inline-block"],["importBtn","inline-block"],["exportHtmlBtn","inline-block"],["resetBtn","inline-block"],["editPanel","block"],["addWeekBtn","inline-block"]].forEach(([id,display])=>{ const el=byId(id); if(el) el.style.display = editMode ? display : "none"; });
+    const t=byId("editToggle"); if(t){ t.textContent = editMode ? "보기 모드로 전환" : "편집 모드"; t.classList.toggle("active", editMode); }
+    const rh=byId("requestHint"); if(rh) rh.textContent = editMode ? "체크박스로 완료 상태를 변경할 수 있습니다." : "완료되지 않은 항목은 다음 주로 이월합니다.";
+    const ch=byId("calendarHint"); if(ch) ch.textContent = editMode ? "편집 모드: 날짜를 클릭해 일정을 추가·수정합니다." : "";
+  }
+
+  function renderWeekControls(){
+    const select = byId("weekSelect");
+    if(select){
+      select.innerHTML = data.weeks.map(w => `<option value="${w.week}">${escapeHtml(w.label)} · ${escapeHtml(w.period)}</option>`).join("");
+      select.value = selectedWeek;
+      select.onchange = e => { selectedWeek = Number(e.target.value); renderAll(); };
+    }
+    const grid = byId("weekGrid");
+    if(grid){
+      grid.innerHTML = "";
+      data.weeks.forEach(w => {
+        const btn = document.createElement("button");
+        const pending = w.status === "pending";
+        btn.className = "week-btn"
+          + (Number(w.week) === 5 ? " week-5" : Number(w.week) === 6 ? " week-6" : "")
+          + (Number(w.week) === Number(selectedWeek) ? " active" : pending ? "" : " scheduled");
+        btn.innerHTML = `<div class="w">${escapeHtml(w.label)}</div><div class="p">${escapeHtml(w.period)}</div>`;
+        btn.onclick = () => { selectedWeek = Number(w.week); renderAll(); };
+        grid.appendChild(btn);
+      });
+    }
+  }
+
+  function renderCurrentWeek(){
+    const w = currentWeek();
+    if(byId("currentWeek")) byId("currentWeek").textContent = w.label || `Week ${w.week}`;
+    if(byId("currentPeriod")) byId("currentPeriod").textContent = w.period || "";
+    if(byId("weekTag")) byId("weekTag").textContent = `${w.label || `Week ${w.week}`} · ${w.period || ""}`;
+    if(byId("headline")) byId("headline").textContent = w.headline || "";
+    if(byId("summary")) byId("summary").textContent = w.summary || "";
+    if(byId("progressText")) byId("progressText").textContent = `${w.progress || 0}%`;
+    if(byId("progressFill")) byId("progressFill").style.width = `${w.progress || 0}%`;
+    const list = byId("taskList");
+    if(list){
+      list.innerHTML = "";
+      (w.tasks || []).forEach(t => {
+        const row = document.createElement("div");
+        row.className = "task";
+        row.innerHTML = `<div class="task-name">${escapeHtml(t.name)}</div><div class="owner">${escapeHtml(t.owner)}</div><span class="status ${statusClass(t.status)}">${escapeHtml(t.status)}</span>`;
+        list.appendChild(row);
+      });
+    }
+    renderWeekSummary();
+  }
+
+  function renderWeekSummary(){
+    const el=byId("weekSummary"); if(!el) return; const tasks=currentWeek().tasks||[];
+    const counts={total:tasks.length,done:0,doing:0,scheduled:0,carryover:0};
+    tasks.forEach(t=>{if(t.status==="완료")counts.done++; else if(t.status==="진행 중")counts.doing++; else if(t.status==="예정")counts.scheduled++; else if(t.status==="이월")counts.carryover++;});
+    el.innerHTML=[[counts.total,"전체 작업"],[counts.done,"완료"],[counts.doing,"진행 중"],[counts.scheduled,"예정"],[counts.carryover,"이월"]].map(x=>`<div class="summary-stat"><div class="n">${x[0]}</div><div class="t">${x[1]}</div></div>`).join("");
+  }
+
+  function renderKpis(){
+    const el = byId("kpiList"); if(!el) return;
+    el.innerHTML = "";
+    data.kpis.forEach(k => {
+      const div = document.createElement("div");
+      div.className = `kpi ${k.tone || "blue"}`;
+      div.innerHTML = `<div class="kpi-title">${escapeHtml(k.title)}</div><div class="kpi-value">${escapeHtml(k.value)}</div><div class="kpi-desc">${escapeHtml(k.desc)}</div>`;
+      el.appendChild(div);
+    });
+  }
+
+  function visibleRequests(){ return data.requests.filter(req => !req.done || !req.completedWeek || Number(req.completedWeek) >= Number(selectedWeek)); }
+  function renderRequests(){
+    const el = byId("requestList"); if(!el) return;
+    el.innerHTML = "";
+    const list = visibleRequests();
+    list.forEach(req => {
+      const index = data.requests.indexOf(req);
+      const row = document.createElement("label");
+      row.className = "req" + (editMode ? "" : " view");
+      const completedLabel = req.done ? `완료${req.completedWeek ? " · W" + req.completedWeek : ""}` : "이월";
+      row.innerHTML = `<input type="checkbox" ${req.done ? "checked" : ""} ${editMode ? "" : "disabled"}><span class="req-text" style="${req.done ? "text-decoration:line-through;opacity:.62" : ""}">${escapeHtml(req.text)}</span><span class="carry ${req.done ? "done" : ""}">${completedLabel}</span>${editMode ? '<button type="button" class="mini-btn danger">삭제</button>' : ""}`;
+      row.querySelector("input").onchange = () => { if(!editMode) return; recordHistory(); data.requests[index].done = !data.requests[index].done; data.requests[index].completedWeek = data.requests[index].done ? selectedWeek : null; saveData(); renderRequests(); };
+      const del = row.querySelector("button");
+      if(del) del.onclick = e => { e.preventDefault(); recordHistory(); data.requests.splice(index, 1); saveData(); renderRequests(); };
+      el.appendChild(row);
+    });
+    if(list.length === 0){
+      const empty = document.createElement("div");
+      empty.style.cssText = "border:1px dashed #d1d5db;border-radius:12px;padding:12px;color:#6b7280;font-size:13.5px;background:#fff";
+      empty.textContent = "해당 주차에 표시할 요청/협력 사항이 없습니다.";
+      el.appendChild(empty);
+    }
+  }
+
+  function renderCalendar(){
+    const grid = byId("calendarGrid"); if(!grid) return;
+    grid.innerHTML = "";
+    ["주차","월","화","수","목","금","토","일"].forEach(d => { const div=document.createElement("div"); div.className="dow"; div.textContent=d; grid.appendChild(div); });
+    const [year, month] = selectedMonth.split("-").map(Number);
+    const monthTitle = byId("calendarMonthTitle"); if(monthTitle) monthTitle.textContent = `${year}년 ${month}월`; updateMonthNav();
+    const firstDay = (new Date(year, month-1, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const todayKey = dateKeyFromDate(todayLocal());
+    const map = {}; data.events.forEach(e => { (map[e.date] ||= []).push(e); });
+    const cells = [];
+    for(let i=0;i<firstDay;i++) cells.push(null);
+    for(let day=1;day<=daysInMonth;day++) cells.push(day);
+    while(cells.length % 7 !== 0) cells.push(null);
+    for(let row=0; row<cells.length/7; row++){
+      const weekDays = cells.slice(row*7, row*7+7);
+      const realDates = weekDays.filter(day => day !== null).map(day => new Date(year, month-1, day));
+      const weekNums = realDates.map(d => projectWeekNumber(d)).filter(Boolean);
+      const weekNum = weekNums.length ? weekNums[0] : null;
+      const label = document.createElement("div");
+      label.className = "week-row-label"
+        + (weekNum === selectedWeek ? " active" : "");
+      label.textContent = weekNum ? `W${weekNum}` : "-";
+      grid.appendChild(label);
+      weekDays.forEach(day => {
+        if(day === null){ grid.appendChild(document.createElement("div")); return; }
+        const key = `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+        const events = map[key] || []; const firstEvent = events[0];
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day"
+          + (weekNum === 5 ? " week-5" : weekNum === 6 ? " week-6" : "")
+          + (events.length ? " has-event" : "")
+          + (events.some(e=>e.type === "visit") ? " visit" : "")
+          + (key === todayKey ? " today" : "");
+        cell.innerHTML = `<div class="day-num">${day}</div><div class="event-stack">${events.map(ev=>{const meta=eventMeta(ev.type);return `<div class="event" style="border-left-color:${meta.color};color:${meta.text}">${escapeHtml(ev.label)}</div>`}).join("")}</div>`;
+        cell.onclick = () => { if(editMode) openEventModal(key); };
+        grid.appendChild(cell);
+      });
+    }
+  }
+
+  function renderEditPanel(){
+    if(!editMode) return;
+    const w = currentWeek();
+    if(byId("editPeriod")) byId("editPeriod").value = w.period || "";
+    if(byId("editHeadline")) byId("editHeadline").value = w.headline || "";
+    if(byId("editSummary")) byId("editSummary").value = w.summary || "";
+    if(byId("editProgress")) byId("editProgress").value = w.progress || 0;
+    if(byId("editProgressText")) byId("editProgressText").textContent = `${w.progress || 0}%`;
+    const list = byId("editTaskList"); if(!list) return;
+    list.innerHTML = "";
+    (w.tasks ||= []).forEach((task,index) => {
+      const row = document.createElement("div");
+      row.style.display = "grid"; row.style.gridTemplateColumns = "42px minmax(280px, 1fr) 132px 150px 72px"; row.style.gap = "8px"; row.style.alignItems = "center";
+      row.dataset.index=index; row.innerHTML = `<div class="drag-handle" draggable="true" role="button" aria-label="작업 순서 변경" title="이 핸들을 드래그하여 순서 변경">≡</div><input draggable="false" value="${escapeAttr(task.name)}"><select draggable="false"><option ${task.status==="완료"?"selected":""}>완료</option><option ${task.status==="진행 중"?"selected":""}>진행 중</option><option ${task.status==="예정"?"selected":""}>예정</option><option ${task.status==="이월"?"selected":""}>이월</option><option ${task.status==="확인 필요"?"selected":""}>확인 필요</option><option ${task.status==="미정"?"selected":""}>미정</option></select><input draggable="false" value="${escapeAttr(task.owner)}"><button draggable="false" type="button" class="mini-btn danger">삭제</button>`;
+      const handle = row.querySelector(".drag-handle");
+      handle.ondragstart=e=>{row.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(index));};
+      handle.ondragend=()=>{row.classList.remove("dragging");document.querySelectorAll("#editTaskList .drag-over").forEach(el=>el.classList.remove("drag-over"));};
+      row.ondragover=e=>{if(!e.dataTransfer.types.includes("text/plain"))return;e.preventDefault();e.dataTransfer.dropEffect="move";row.classList.add("drag-over")};
+      row.ondragleave=e=>{if(!row.contains(e.relatedTarget))row.classList.remove("drag-over")};
+      row.ondrop=e=>{e.preventDefault();row.classList.remove("drag-over");const from=Number(e.dataTransfer.getData("text/plain"));const to=index;if(!Number.isInteger(from)||from===to)return;recordHistory();const moved=w.tasks.splice(from,1)[0];w.tasks.splice(to,0,moved);saveData();renderAll();};
+      row.querySelectorAll("input,select,button").forEach(control=>{
+        control.ondragstart=e=>{e.preventDefault();e.stopPropagation();};
+        control.onmousedown=e=>e.stopPropagation();
+        control.ontouchstart=e=>e.stopPropagation();
+      });
+      const inputs = row.querySelectorAll("input,select");
+      inputs[0].oninput = () => updateTask(index, "name", inputs[0].value, `task-${w.week}-${index}-name`);
+      inputs[0].onblur = endHistoryGroup;
+      inputs[1].onchange = () => { recordHistory(); currentWeek().tasks[index].status = inputs[1].value; saveData(); renderCurrentWeek(); };
+      inputs[2].oninput = () => updateTask(index, "owner", inputs[2].value, `task-${w.week}-${index}-owner`);
+      inputs[2].onblur = endHistoryGroup;
+      row.querySelector("button").onclick = () => { recordHistory(); w.tasks.splice(index,1); saveData(); renderAll(); };
+      list.appendChild(row);
+    });
+  }
+
+  function updateWeek(field,value,historyKey){
+    recordTypingHistory(historyKey || `week-${selectedWeek}-${field}`);
+    currentWeek()[field] = field === "progress" ? Number(value) : value;
+    saveData(); renderCurrentWeek();
+    if(field === "progress" && byId("editProgressText")) byId("editProgressText").textContent = `${Number(value)}%`;
+  }
+  function updateTask(index,field,value,historyKey){
+    recordTypingHistory(historyKey || `task-${selectedWeek}-${index}-${field}`);
+    currentWeek().tasks[index][field] = value;
+    saveData(); renderCurrentWeek();
+  }
+  function renderModalEvents(){
+    const el=byId("modalEventList"); if(!el)return; const events=data.events.filter(e=>e.date===editingDate);
+    el.innerHTML=events.length?events.map(ev=>`<div class="modal-event-item"><span>${escapeHtml(ev.label)} · ${escapeHtml(ev.type)}</span><button class="mini-btn danger" data-id="${ev.id}">삭제</button></div>`).join(""):'<div class="hint">등록된 일정이 없습니다.</div>';
+    el.querySelectorAll("button[data-id]").forEach(btn=>btn.onclick=()=>{recordHistory();data.events=data.events.filter(e=>e.id!==btn.dataset.id);saveData();renderModalEvents();renderCalendar();});
+  }
+  function openEventModal(date){ editingDate=date; byId("modalDateText").textContent=date; byId("modalEventLabel").value=""; byId("modalEventType").value="work"; renderModalEvents(); byId("eventModal").classList.add("open"); setTimeout(()=>byId("modalEventLabel").focus(),20); }
+  function closeEventModal(){ byId("eventModal").classList.remove("open"); editingDate=null; }
+  function saveEvent(){ const label=byId("modalEventLabel").value.trim(); if(!label)return; recordHistory(); data.events.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:editingDate,label,type:byId("modalEventType").value}); data.events.sort((a,b)=>a.date.localeCompare(b.date)); saveData(); byId("modalEventLabel").value=""; renderModalEvents(); renderCalendar(); }
+  function deleteEvent(){ const count=data.events.filter(e=>e.date===editingDate).length; if(!count)return; if(!confirm("해당 날짜의 모든 일정을 삭제할까요?"))return; recordHistory(); data.events=data.events.filter(e=>e.date!==editingDate); saveData(); renderModalEvents(); renderCalendar(); }
+  function backupJson(){ autoBackup(true); const payload={exportedAt:nowIso(),app:"Studio MONO Dashboard",...data}; const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"}); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `studio-mono-dashboard-${dateFileStamp()}.json`; a.click(); URL.revokeObjectURL(url); }
+  function importJsonFile(file){
+    const reader=new FileReader(); reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const incoming=parsed.weeks?parsed:parsed.data;if(!incoming||!Array.isArray(incoming.weeks))throw new Error("올바른 대시보드 JSON이 아닙니다.");recordHistory();data=clone(incoming);data.meta||={schemaVersion:2,dataVersion:1,updatedAt:null,updatedBy:"MONO"};data.events=(data.events||[]).map(e=>({...e,id:e.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,8))}));selectedWeek=data.weeks[0]?.week||1;saveData();renderAll();alert("JSON 데이터를 불러왔습니다.");}catch(e){alert("JSON 불러오기 실패: "+e.message);}};reader.readAsText(file);
+  }
+  function dateFileStamp(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+
+
+
+  function exportIndexHtml(){
+    saveData();
+    const nextVersion = "mono-pro-" + Date.now();
+    autoBackup(true);
+    const embeddedJson = JSON.stringify(data, null, 2).replace(/<\//g, "<\\/");
+    const nextDataBlock = '<script data-version="' + nextVersion + '" id="dashboard-data" type="application/json">\n' + embeddedJson + '\n<' + '/script>';
+    const doc = document.documentElement.cloneNode(true);
+    doc.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+    ['weekSelect','weekGrid','editTaskList','taskList','calendarGrid'].forEach(id => {
+      const el = doc.querySelector('#' + id);
+      if(el) el.innerHTML = '';
+    });
+    const exportedEditPanel = doc.querySelector('#editPanel');
+    if(exportedEditPanel) exportedEditPanel.style.display = 'none';
+    doc.querySelector('#app')?.classList.remove('edit-mode');
+    const exportedCalendar = doc.querySelector('#calendarGrid');
+    if(exportedCalendar) exportedCalendar.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;color:#64748b;border:1px dashed #bfdbfe;border-radius:12px;background:#f8fbff">대시보드를 표시하려면 JavaScript 실행이 가능한 브라우저에서 열어주세요.</div>';
+    doc.querySelectorAll('script#dashboard-data, script[data-version][type="application/json"]').forEach(el => el.remove());
+    const body = doc.querySelector('body');
+    const firstRuntimeScript = Array.from(doc.querySelectorAll('script')).find(s => !s.type || s.type === 'text/javascript');
+    const parser = new DOMParser();
+    const dataDoc = parser.parseFromString(nextDataBlock, 'text/html');
+    const dataNode = dataDoc.querySelector('script');
+    if(firstRuntimeScript) body.insertBefore(dataNode, firstRuntimeScript); else body.appendChild(dataNode);
+    const output = '<!doctype html>\n' + doc.outerHTML;
+    const blob = new Blob([output], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `studio-mono-dashboard-${dateFileStamp()}.html`; a.click(); URL.revokeObjectURL(url);
+  }
+
+  function shiftMonth(delta){ const allowed=["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"]; const idx=allowed.indexOf(selectedMonth); const next=idx+delta; if(next<0||next>=allowed.length)return; selectedMonth=allowed[next]; byId("monthSelect").value=selectedMonth; renderCalendar(); }
+  function updateMonthNav(){ const allowed=["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"]; const idx=allowed.indexOf(selectedMonth); if(byId("prevMonthBtn"))byId("prevMonthBtn").disabled=idx<=0; if(byId("nextMonthBtn"))byId("nextMonthBtn").disabled=idx>=allowed.length-1; }
+
+  function resetData(){ if(confirm("브라우저에 저장된 편집 내용을 초기화하고, 파일에 내장된 기본 데이터로 되돌릴까요?")){ recordHistory(); localStorage.removeItem(STORAGE_KEY); data = clone(defaultData); renderAll(); } }
+  function formatPeriod(start){
+    const end = new Date(start); end.setDate(end.getDate()+6);
+    return `${start.getMonth()+1}/${start.getDate()} - ${end.getMonth()+1}/${end.getDate()}`;
+  }
+  function addWeek(){
+    if(!editMode) return;
+    recordHistory();
+    const nextWeek = data.weeks.length ? Math.max(...data.weeks.map(w => Number(w.week)||0)) + 1 : 1;
+    const start = new Date(PROJECT_START); start.setDate(start.getDate() + (nextWeek-1)*7);
+    data.weeks.push({week:nextWeek,label:`Week ${nextWeek}`,period:formatPeriod(start),headline:'새 주차 실행 계획',summary:'이번 주의 핵심 목표와 실행 내용을 입력합니다.',priority:'중간',progress:0,status:'scheduled',tasks:[{name:'새 작업을 입력하세요',status:'예정',owner:'MONO'}]});
+    selectedWeek = nextWeek;
+    const candidateMonth = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}`;
+    const allowedMonths = ["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"];
+    if(allowedMonths.includes(candidateMonth)) selectedMonth = candidateMonth;
+    const monthSelect = byId('monthSelect');
+    if(monthSelect) monthSelect.value = selectedMonth;
+    saveData(); renderAll();
+  }
+  function addTask(){ recordHistory(); const w = currentWeek(); (w.tasks ||= []).push({name:"새 작업", status:"예정", owner:"MONO"}); saveData(); renderAll(); }
+  function addRequest(){ const text = prompt("새 요청/협력 사항을 입력하세요."); if(!text) return; recordHistory(); data.requests.push({text, done:false, completedWeek:null}); saveData(); renderRequests(); }
+  function renderAll(){ renderMode(); renderWeekControls(); renderCurrentWeek(); renderCalendar(); renderEditPanel(); renderMeta(); updateHistoryButtons(); }
+
+  function wire(){
+    byId("editToggle").onclick = () => { editMode = !editMode; renderAll(); };
+    byId("undoBtn").onclick = undoChange;
+    byId("redoBtn").onclick = redoChange;
+    byId("backupBtn").onclick = backupJson;
+    byId("importBtn").onclick = ()=>byId("importFile").click();
+    byId("importFile").onchange = e=>{const f=e.target.files?.[0];if(f)importJsonFile(f);e.target.value="";};
+    byId("exportHtmlBtn").onclick = exportIndexHtml;
+    byId("resetBtn").onclick = resetData;
+    byId("addTaskBtn").onclick = addTask;
+    if(byId("addWeekBtn")) byId("addWeekBtn").onclick = addWeek;
+    if(byId("addRequestBtn")) byId("addRequestBtn").onclick = addRequest;
+    byId("editPeriod").oninput = e => updateWeek("period", e.target.value, `week-${selectedWeek}-period`);
+    byId("editHeadline").oninput = e => updateWeek("headline", e.target.value, `week-${selectedWeek}-headline`);
+    byId("editSummary").oninput = e => updateWeek("summary", e.target.value, `week-${selectedWeek}-summary`);
+    byId("editProgress").oninput = e => updateWeek("progress", e.target.value, `week-${selectedWeek}-progress`);
+    ["editPeriod","editHeadline","editSummary"].forEach(id => { const el=byId(id); if(el) el.onblur = endHistoryGroup; });
+    byId("editProgress").onchange = endHistoryGroup;
+    byId("monthSelect").onchange = e => { selectedMonth = e.target.value; renderCalendar(); };
+    byId("prevMonthBtn").onclick = ()=>shiftMonth(-1);
+    byId("nextMonthBtn").onclick = ()=>shiftMonth(1);
+    byId("deleteEventBtn").onclick = deleteEvent;
+    byId("cancelEventBtn").onclick = closeEventModal;
+    byId("saveEventBtn").onclick = saveEvent;
+    byId("eventModal").onclick = e => { if(e.target === byId("eventModal")) closeEventModal(); };
+    if(byId("monthSelect")) byId("monthSelect").value = selectedMonth;
+    document.addEventListener("keydown", e => {
+      if(!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if(key === "z" && !e.shiftKey){ e.preventDefault(); undoChange(); }
+      else if((key === "z" && e.shiftKey) || key === "y"){ e.preventDefault(); redoChange(); }
+    });
+  }
+
+  wire();
+  renderAll();
+})();
+</script>
+</body></html>
